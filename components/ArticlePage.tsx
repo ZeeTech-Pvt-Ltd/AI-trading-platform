@@ -14,8 +14,8 @@ import { quickFacts } from '@/lib/quickFacts';
 import TableOfContents from './TableOfContents';
 import TopRatedWidget from './TopRatedWidget';
 
-function ReviewSidebar({ post }: { post: Post }) {
-  const card = getCard(post.type, post.slug);
+async function ReviewSidebar({ post }: { post: Post }) {
+  const card = await getCard(post.type, post.slug);
   const name = brandName(post.title);
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
   const affiliate =
@@ -54,12 +54,12 @@ function ReviewSidebar({ post }: { post: Post }) {
         </dl>
       </div>
 
-      <TopRatedWidget cards={getTopRatedCards(5)} excludeSlug={post.slug} />
+      <TopRatedWidget cards={await getTopRatedCards(5)} excludeSlug={post.slug} />
     </aside>
   );
 }
 
-export default function ArticlePage({ post }: { post: Post }) {
+export default async function ArticlePage({ post, locale = 'en' }: { post: Post; locale?: 'en' | 'da' }) {
   const classes = ['btt-article', 'hentry', ...post.categories.map((c) => `category-${c}`)].join(
     ' ',
   );
@@ -70,14 +70,17 @@ export default function ArticlePage({ post }: { post: Post }) {
   const sectionHref = isTrading ? '/reviews' : '/articles';
   const { items: tocItems, html } = buildToc(post.content);
 
-  const card = isTrading ? getCard(post.type, post.slug) : undefined;
+  const card = isTrading ? await getCard(post.type, post.slug) : undefined;
   const name = isTrading ? brandName(post.title) : '';
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
-  const facts = isTrading ? quickFacts(post.content) : [];
-  const minimumDeposit = facts.filter((f) => f.label === 'Minimum deposit');
+  const facts = isTrading
+    ? quickFacts(post.content).filter((f) => !post.quickFactLabels || post.quickFactLabels.includes(f.label))
+    : [];
   const affiliate = isTrading
     ? post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`
     : '';
+  const relatedCards = isTrading ? await getRelatedCards('trading', post.slug, 6) : [];
+  const articleReviews = !isTrading ? await getReviewsForArticle(post.slug, 3) : [];
 
   const main = (
     <div className="btt-article__main">
@@ -96,41 +99,45 @@ export default function ArticlePage({ post }: { post: Post }) {
 
       {isTrading && card?.ratingValue && !post.hideQuickVerdict ? (
         <div className="btt-article__quickverdict">
-          <div className="btt-article__quickverdict__left">
-            <div className="btt-article__quickverdict__score">
-              <span className="btt-article__quickverdict__number">{card.ratingValue}</span>
-              <span className="btt-article__quickverdict__max">/5</span>
-            </div>
-            <div className="btt-article__quickverdict__meta">
-              <span className={`btt-h-badge btt-h-badge--${verdict.tone}`}>
-                <span className="btt-h-badge__dot" aria-hidden="true" />
-                {verdict.label}
-              </span>
-              <span className="btt-article__quickverdict__criteria">
-                Rated on ease of use, features, value &amp; support
-              </span>
-            </div>
+          <div className="btt-article__quickverdict__score">
+            <span className="btt-article__quickverdict__number">{card.ratingValue}</span>
+            <span className="btt-article__quickverdict__max">/5</span>
           </div>
-          {minimumDeposit.length ? (
-            <div className="btt-article__quickverdict__right">
-              <ul className="btt-article__quickfacts">
-                {minimumDeposit.map((f) => (
-                  <li key={f.label}>
-                    <span>{f.label}</span>
-                    {f.value}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="btt-article__quickverdict__meta">
+            <span className={`btt-h-badge btt-h-badge--${verdict.tone}`}>
+              <span className="btt-h-badge__dot" aria-hidden="true" />
+              {verdict.label}
+            </span>
+            <span className="btt-article__quickverdict__criteria">
+              Rated on ease of use, features, value &amp; support
+            </span>
+          </div>
+          <a
+            className="btt-article__quickverdict__cta"
+            href={affiliate}
+            rel="sponsored nofollow noopener noreferrer"
+            target="_blank"
+          >
+            Open an account →
+          </a>
+          {facts.length ? (
+            <ul className={`btt-article__quickfacts${post.quickFactLabels ? ' btt-article__quickfacts--inline' : ''}`}>
+              {facts.map((f) => (
+                <li key={f.label}>
+                  <span>{f.label}</span>
+                  {f.value}
+                </li>
+              ))}
+            </ul>
           ) : null}
         </div>
       ) : null}
 
-      {post.excerpt && !isTrading ? (
+      {post.excerpt ? (
         <div className="btt-excerpt" dangerouslySetInnerHTML={{ __html: post.excerpt }} />
       ) : null}
 
-      {post.hideToc || (isTrading && !post.showToc) ? null : (
+      {post.hideToc ? null : (
         <TableOfContents items={tocItems} label={isTrading ? 'In this review' : 'In this article'} />
       )}
 
@@ -146,7 +153,7 @@ export default function ArticlePage({ post }: { post: Post }) {
             We also review AI-powered trading platforms. Here are a few worth a look.
           </p>
           <div className="btt-stream__grid">
-            {getReviewsForArticle(post.slug, 3).map((c) => (
+            {articleReviews.map((c) => (
               <PostCard key={`${c.type}/${c.slug}`} card={c} />
             ))}
           </div>
@@ -180,7 +187,7 @@ export default function ArticlePage({ post }: { post: Post }) {
           <div className="btt-related__inner">
             <h2 className="btt-related__title">More Platform Reviews</h2>
             <div className="btt-stream__grid btt-stream__grid--2">
-              {getRelatedCards('trading', post.slug, 6).map((c) => (
+              {relatedCards.map((c) => (
                 <PostCard key={`${c.type}/${c.slug}`} card={c} />
               ))}
             </div>
@@ -188,10 +195,10 @@ export default function ArticlePage({ post }: { post: Post }) {
         </section>
       ) : null}
       {post.jsonLd ? (
-        <JsonLd data={enrichJsonLd(post.jsonLd, post.dateModified ?? post.date, `${site.url}/${post.type}/${post.slug}/opengraph-image`)} />
+        <JsonLd data={enrichJsonLd(post.jsonLd, post.dateModified ?? post.date, `${site.url}/${post.type}/${post.slug}/opengraph-image`, locale)} />
       ) : null}
       {post.reviewJsonLd ? (
-        <JsonLd data={enrichJsonLd(post.reviewJsonLd, post.dateModified ?? post.date)} />
+        <JsonLd data={enrichJsonLd(post.reviewJsonLd, post.dateModified ?? post.date, undefined, locale)} />
       ) : null}
     </main>
   );

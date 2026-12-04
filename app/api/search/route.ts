@@ -7,5 +7,5 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const q = searchParams.get('q') ?? '';
 
-  return NextResponse.json({ query: q.trim(), results: searchCards(q) });
+  return NextResponse.json({ query: q.trim(), results: await searchCards(q) });
 }

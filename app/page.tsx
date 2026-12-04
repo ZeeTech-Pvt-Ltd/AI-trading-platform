@@ -18,6 +18,7 @@ const PINNED_PICKS: string[] = ['polar-zinsmere-review', 'zephgain-review'];
 export const metadata: Metadata = {
   title: HOME_TITLE,
   description: site.description,
+  robots: { index: true, follow: true },
   alternates: { canonical: site.url },
   openGraph: {
     type: 'website',
@@ -42,6 +43,8 @@ export const metadata: Metadata = {
     images: [`${site.url}/images/2026/07/og-default.png`],
   },
 };
+
+export const revalidate = 60;
 
 const CRITERIA = [
   {
@@ -70,18 +73,18 @@ const CRITERIA = [
   },
 ];
 
-export default function HomePage() {
-  const cards = getAllCards();
+export default async function HomePage() {
+  const cards = await getAllCards();
   const reviewCount = cards.filter((c) => c.type === 'trading').length;
-  const authorCount = Object.keys(getAuthors()).length;
-  const lastUpdated = getLastUpdatedDate();
+  const authorCount = Object.keys(await getAuthors()).length;
+  const lastUpdated = await getLastUpdatedDate();
 
-  const reviewPages = getTypePages('trading');
+  const reviewPages = await getTypePages('trading');
   const latest = reviewPages[0] ?? [];
 
-  const pinnedCards = PINNED_PICKS.map((slug) => getCard('trading', slug)).filter(
-    (c): c is NonNullable<typeof c> => !!c
-  );
+  const pinnedCards = (
+    await Promise.all(PINNED_PICKS.map((slug) => getCard('trading', slug)))
+  ).filter((c): c is NonNullable<typeof c> => !!c);
   const pinnedSlugs = new Set(pinnedCards.map((c) => c.slug));
   const picks = [...pinnedCards, ...latest.filter((c) => !pinnedSlugs.has(c.slug))].slice(0, 3);
 

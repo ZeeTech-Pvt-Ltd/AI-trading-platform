@@ -6,14 +6,14 @@ import type { Card } from './data';
  * the /search results page. Matches all terms against title, excerpt and
  * author, then ranks by where the match falls.
  */
-export function searchCards(query: string, limit = 20): Card[] {
+export async function searchCards(query: string, limit = 20): Promise<Card[]> {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
 
   const terms = q.split(/\s+/).filter(Boolean);
   const scored: { score: number; card: Card }[] = [];
 
-  for (const card of getAllCards()) {
+  for (const card of await getAllCards()) {
     const hay = `${card.title} ${card.excerpt} ${card.author}`.toLowerCase();
     if (!terms.every((t) => hay.includes(t))) continue;
 

@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getAllPostSlugs, getPost } from '@/lib/data';
+import { getAllPostSlugs, getDanishSlugForEnglish, getPost } from '@/lib/data';
 import { postMetadata } from '@/lib/seo';
 import ArticlePage from '@/components/ArticlePage';
 
-export const dynamicParams = false;
+export const revalidate = 60;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getAllPostSlugs('trading').map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  const slugs = await getAllPostSlugs('trading');
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -16,9 +18,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost('trading', slug);
+  const post = await getPost('trading', slug);
   if (!post) return { title: 'Not Found' };
-  return postMetadata(post);
+  const danishSlug = await getDanishSlugForEnglish('trading', slug);
+  return postMetadata(post, { danishSlug });
 }
 
 export default async function TradingPostPage({
@@ -27,7 +30,7 @@ export default async function TradingPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getPost('trading', slug);
+  const post = await getPost('trading', slug);
   if (!post) notFound();
   return <ArticlePage post={post} />;
 }

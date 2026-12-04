@@ -12,8 +12,8 @@ function colorIndex(name: string, count: number): number {
   return hash % count;
 }
 
-export default function PostCard({ card, featured = false }: { card: Card; featured?: boolean }) {
-  const avatar = getAuthor(card.authorSlug)?.avatar ?? '';
+export default async function PostCard({ card, featured = false }: { card: Card; featured?: boolean }) {
+  const avatar = (await getAuthor(card.authorSlug))?.avatar ?? '';
   const href = `/${card.type}/${card.slug}`;
   const authorHref = `/author/${card.authorSlug}`;
 

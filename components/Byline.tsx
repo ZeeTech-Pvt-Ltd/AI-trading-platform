@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getAuthor } from '@/lib/data';
 import { formatDate } from '@/lib/format';
 
-export default function Byline({
+export default async function Byline({
   author,
   authorSlug,
   date,
@@ -13,7 +13,7 @@ export default function Byline({
   date: string;
   readingTime: string;
 }) {
-  const avatar = getAuthor(authorSlug)?.avatar ?? '';
+  const avatar = (await getAuthor(authorSlug))?.avatar ?? '';
   const authorHref = `/author/${authorSlug}`;
 
   return (
