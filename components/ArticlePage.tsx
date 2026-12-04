@@ -195,10 +195,10 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
         </section>
       ) : null}
       {post.jsonLd ? (
-        <JsonLd data={enrichJsonLd(post.jsonLd, post.dateModified ?? post.date, `${site.url}/${post.type}/${post.slug}/opengraph-image`, locale)} />
+        <JsonLd data={enrichJsonLd(post.jsonLd, post.dateModified ?? post.date, `${site.url}/${post.type}/${post.slug}/opengraph-image`)} />
       ) : null}
       {post.reviewJsonLd ? (
-        <JsonLd data={enrichJsonLd(post.reviewJsonLd, post.dateModified ?? post.date, undefined, locale)} />
+        <JsonLd data={enrichJsonLd(post.reviewJsonLd, post.dateModified ?? post.date)} />
       ) : null}
     </main>
   );
