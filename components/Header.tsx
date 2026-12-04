@@ -7,7 +7,6 @@ import Search from '@/components/Search';
 
 const NAV = [
   { label: 'Home', href: '/' },
-  { label: 'Best Platforms', href: '/best-ai-trading-platforms' },
   { label: 'Reviews', href: '/reviews' },
   { label: 'Articles', href: '/articles' },
 ];
