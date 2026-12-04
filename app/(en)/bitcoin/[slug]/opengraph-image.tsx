@@ -6,7 +6,7 @@ export const contentType = 'image/png';
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = getPost('bitcoin', slug);
+  const post = await getPost('bitcoin', slug);
   const title = post?.title ?? slug;
   const author = post?.author ?? '';
 

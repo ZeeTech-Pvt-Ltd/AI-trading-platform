@@ -10,8 +10,9 @@ function escapeXml(s: string): string {
     .replace(/'/g, '&apos;');
 }
 
-export function GET() {
-  const items = getAllCards()
+export async function GET() {
+  const cards = await getAllCards();
+  const items = cards
     .slice(0, 20)
     .map((c) => {
       const link = `${site.url}/${c.type}/${c.slug}`;

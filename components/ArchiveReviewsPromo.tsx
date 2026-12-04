@@ -2,7 +2,8 @@ import Link from 'next/link';
 import TopRatedWidget from './TopRatedWidget';
 import { getTopRatedCards } from '@/lib/data';
 
-export default function ArchiveReviewsPromo() {
+export default async function ArchiveReviewsPromo() {
+  const topRated = await getTopRatedCards(6);
   return (
     <section className="btt-archive-promo" aria-label="Top rated AI trading platforms">
       <div className="btt-archive-promo__head">
@@ -12,7 +13,7 @@ export default function ArchiveReviewsPromo() {
         </p>
       </div>
       <div className="btt-archive-promo__widget">
-        <TopRatedWidget cards={getTopRatedCards(6)} count={6} />
+        <TopRatedWidget cards={topRated} count={6} />
       </div>
       <Link className="btt-archive-promo__more" href="/best-ai-trading-platforms">
         See the full ranked list →

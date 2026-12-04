@@ -180,8 +180,8 @@ export function getCompareSides(pair: string): [CompareSide, CompareSide] | null
 }
 
 /** Deterministic (seeded) sample of distinct pairs, stable across builds. */
-export function getSamplePairs(count = 120): string[] {
-  const slugs = getAllPostSlugs('trading');
+export async function getSamplePairs(count = 120): Promise<string[]> {
+  const slugs = await getAllPostSlugs('trading');
   const pairs: string[] = [];
   const seen = new Set<string>();
   // mulberry32 PRNG with a fixed seed so the sample is reproducible.

@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     template: '%s',
   },
   description: site.description,
+  robots: { index: false, follow: true },
   verification: {
     google: 'znb9VHSilk0tpuBhwCkibH75Z7qik86PAAbTe0NKUUw',
   },

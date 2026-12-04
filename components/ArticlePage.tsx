@@ -14,8 +14,8 @@ import { quickFacts } from '@/lib/quickFacts';
 import TableOfContents from './TableOfContents';
 import TopRatedWidget from './TopRatedWidget';
 
-function ReviewSidebar({ post }: { post: Post }) {
-  const card = getCard(post.type, post.slug);
+async function ReviewSidebar({ post }: { post: Post }) {
+  const card = await getCard(post.type, post.slug);
   const name = brandName(post.title);
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
   const affiliate =
@@ -54,12 +54,12 @@ function ReviewSidebar({ post }: { post: Post }) {
         </dl>
       </div>
 
-      <TopRatedWidget cards={getTopRatedCards(5)} excludeSlug={post.slug} />
+      <TopRatedWidget cards={await getTopRatedCards(5)} excludeSlug={post.slug} />
     </aside>
   );
 }
 
-export default function ArticlePage({ post, locale = 'en' }: { post: Post; locale?: 'en' | 'da' }) {
+export default async function ArticlePage({ post, locale = 'en' }: { post: Post; locale?: 'en' | 'da' }) {
   const classes = ['btt-article', 'hentry', ...post.categories.map((c) => `category-${c}`)].join(
     ' ',
   );
@@ -70,7 +70,7 @@ export default function ArticlePage({ post, locale = 'en' }: { post: Post; local
   const sectionHref = isTrading ? '/reviews' : '/articles';
   const { items: tocItems, html } = buildToc(post.content);
 
-  const card = isTrading ? getCard(post.type, post.slug) : undefined;
+  const card = isTrading ? await getCard(post.type, post.slug) : undefined;
   const name = isTrading ? brandName(post.title) : '';
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
   const facts = isTrading
@@ -79,6 +79,8 @@ export default function ArticlePage({ post, locale = 'en' }: { post: Post; local
   const affiliate = isTrading
     ? post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`
     : '';
+  const relatedCards = isTrading ? await getRelatedCards('trading', post.slug, 6) : [];
+  const articleReviews = !isTrading ? await getReviewsForArticle(post.slug, 3) : [];
 
   const main = (
     <div className="btt-article__main">
@@ -151,7 +153,7 @@ export default function ArticlePage({ post, locale = 'en' }: { post: Post; local
             We also review AI-powered trading platforms. Here are a few worth a look.
           </p>
           <div className="btt-stream__grid">
-            {getReviewsForArticle(post.slug, 3).map((c) => (
+            {articleReviews.map((c) => (
               <PostCard key={`${c.type}/${c.slug}`} card={c} />
             ))}
           </div>
@@ -185,7 +187,7 @@ export default function ArticlePage({ post, locale = 'en' }: { post: Post; local
           <div className="btt-related__inner">
             <h2 className="btt-related__title">More Platform Reviews</h2>
             <div className="btt-stream__grid btt-stream__grid--2">
-              {getRelatedCards('trading', post.slug, 6).map((c) => (
+              {relatedCards.map((c) => (
                 <PostCard key={`${c.type}/${c.slug}`} card={c} />
               ))}
             </div>
