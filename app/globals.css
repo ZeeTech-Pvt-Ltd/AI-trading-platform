@@ -2634,6 +2634,24 @@ input[type="reset"],
 	padding: 0 16px 14px;
 }
 
+/* CTA button inserted by the editor */
+.btt-article__content a.bd-cta-btn {
+	display: inline-block;
+	background: var(--brand);
+	color: #fff !important;
+	padding: 12px 26px;
+	border-radius: 8px;
+	text-decoration: none !important;
+	font-weight: 600;
+	font-family: var(--font-sans);
+	font-size: 16px;
+	margin: 1.2em 0;
+}
+.btt-article__content a.bd-cta-btn:hover {
+	background: #9a3f0c;
+	color: #fff !important;
+}
+
 /* ==========================================================================
    Related reviews (internal linking)
    ========================================================================== */
