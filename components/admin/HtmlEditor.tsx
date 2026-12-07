@@ -73,6 +73,13 @@ export default function HtmlEditor({
             },
           });
         },
+        // Strip <h1> from pasted content (the page title is the only h1).
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        paste_preprocess: (_editor: any, args: any) => {
+          args.content = (args.content || '')
+            .replace(/<h1\b/gi, '<h2')
+            .replace(/<\/h1>/gi, '</h2>');
+        },
         content_style: `
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; }
           a.bd-cta-btn {
