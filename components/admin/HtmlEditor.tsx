@@ -47,8 +47,14 @@ export default function HtmlEditor({
           'undo redo | blocks | bold italic underline strikethrough superscript subscript | forecolor hilitecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image table hr accordion | ctaButton | emoticons charmap | searchreplace | removeformat code | fullscreen',
         block_formats: 'Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4',
         link_default_target: '_blank',
+        link_rel_list: [
+          { title: 'Dofollow', value: '' },
+          { title: 'Nofollow', value: 'nofollow' },
+        ],
         images_upload_handler: uploadImage,
         automatic_uploads: true,
+        toolbar_sticky: true,
+        toolbar_sticky_offset: 52,
         // Custom "CTA Button" toolbar item — inserts a styled affiliate button.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         setup: (editor: any) => {
