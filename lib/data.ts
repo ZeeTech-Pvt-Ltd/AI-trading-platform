@@ -13,6 +13,7 @@ export type Card = {
   readingTime: string;
   ratingValue?: string;
   verdict?: string;
+  noindex: boolean;
 };
 
 export type Post = {
@@ -37,6 +38,7 @@ export type Post = {
   hideQuickVerdict?: boolean;
   quickFactLabels?: string[];
   plainLayout?: boolean;
+  noindex: boolean;
 };
 
 export type Author = {
@@ -50,7 +52,7 @@ export type Author = {
 export const POSTS_PER_PAGE = 9;
 
 const POST_SELECT =
-  'id, type, slug, title, seo_title, description, excerpt, content, date, date_modified, reading_time, categories, rating_value, verdict, cta_url, og_image, review_json_ld, json_ld, hide_toc, hide_quick_verdict, quick_fact_labels, plain_layout, authors(name, slug)';
+  'id, type, slug, title, seo_title, description, excerpt, content, date, date_modified, reading_time, categories, rating_value, verdict, cta_url, og_image, review_json_ld, json_ld, hide_toc, hide_quick_verdict, quick_fact_labels, plain_layout, noindex, authors(name, slug)';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function rowToCard(row: any): Card {
@@ -66,6 +68,7 @@ function rowToCard(row: any): Card {
     readingTime: row.reading_time ?? '',
     ratingValue: row.rating_value != null ? String(row.rating_value) : undefined,
     verdict: row.verdict ?? undefined,
+    noindex: row.noindex ?? false,
   };
 }
 
@@ -93,6 +96,7 @@ function rowToPost(row: any): Post {
     hideQuickVerdict: row.hide_quick_verdict ?? undefined,
     quickFactLabels: row.quick_fact_labels ?? undefined,
     plainLayout: row.plain_layout ?? undefined,
+    noindex: row.noindex ?? false,
   };
 }
 

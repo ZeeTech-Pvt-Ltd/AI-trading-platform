@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { Post } from './data';
 import { site } from './site';
-import { INDEX, isIndexablePost, NOINDEX } from './indexable';
+import { INDEX, NOINDEX } from './indexable';
 
 // Google truncates SERP titles around ~60 characters. Appending the brand
 // suffix to an already-long review title pushes the platform name itself
@@ -60,7 +60,7 @@ export function postMetadata(
   return {
     title,
     description,
-    robots: isIndexablePost(post.type, post.slug) ? INDEX : NOINDEX,
+    robots: post.noindex ? NOINDEX : INDEX,
     alternates: {
       canonical: url,
       ...(Object.keys(languages).length ? { languages } : {}),

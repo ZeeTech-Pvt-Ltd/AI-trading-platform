@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/lib/site';
 import { getAllCards, getLastUpdatedDate } from '@/lib/data';
-import { isIndexablePost } from '@/lib/indexable';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastUpdated = await getLastUpdatedDate();
@@ -11,9 +10,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site.url, lastModified: homeLastModified, changeFrequency: 'daily', priority: 1 },
   ];
 
-  // Only the allowlisted reviews + the single allowlisted article are indexed.
+  // Only posts whose `noindex` is false are indexed.
   for (const card of await getAllCards()) {
-    if (!isIndexablePost(card.type, card.slug)) continue;
+    if (card.noindex) continue;
     entries.push({
       url: `${site.url}/${card.type}/${card.slug}`,
       lastModified: card.dateModified || card.date
