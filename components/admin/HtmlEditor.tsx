@@ -44,8 +44,9 @@ export default function HtmlEditor({
         min_height: 850,
         max_height: 2200,
         toolbar:
-          'undo redo | blocks | bold italic underline strikethrough superscript subscript | forecolor hilitecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image table hr accordion | ctaButton | emoticons charmap | searchreplace | removeformat code | fullscreen',
+          'undo redo | blocks fontsize | bold italic underline strikethrough superscript subscript | forecolor hilitecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image table hr accordion | ctaButton | emoticons charmap | searchreplace | removeformat code | fullscreen',
         block_formats: 'Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4',
+        fontsize_formats: '10pt 12pt 14pt 16pt 18pt 20pt 24pt 28pt 32pt 36pt',
         link_default_target: '_blank',
         link_rel_list: [
           { title: 'Dofollow', value: '' },

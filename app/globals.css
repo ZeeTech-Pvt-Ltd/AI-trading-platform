@@ -1930,7 +1930,7 @@ input[type="reset"],
 
 /* Reviews: match the header/footer's own container width (--container) so
    the page edges line up site-wide; .bd-review fills this, no width of its own. */
-.btt-article:has(.bd-review) .btt-article__inner {
+.btt-article:has(.btt-article__layout) .btt-article__inner {
 	max-width: var(--container);
 	margin: 0 auto;
 	padding: 14px 18px 0;
@@ -2449,6 +2449,12 @@ input[type="reset"],
 	font-size: 17px;
 }
 
+/* Reviews written in the plain HTML editor (no .bd-review wrapper) */
+.btt-article:has(.btt-article__layout) .btt-article__content {
+	font-family: var(--font-sans);
+	font-size: 17px;
+}
+
 .btt-article__content > *:first-child {
 	margin-top: 0;
 }
@@ -2791,7 +2797,7 @@ input[type="reset"],
    Review content (.bd-review) — ported & unified
    ========================================================================== */
 
-body:has(.bd-review) {
+body:has(.btt-article__layout) {
 	background: var(--surface-2);
 }
 
