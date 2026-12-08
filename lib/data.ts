@@ -112,7 +112,7 @@ export const getAllCards = unstable_cache(
     return (data ?? []).map(rowToCard);
   },
   ['posts', 'cards'],
-  { tags: ['posts'] },
+  { tags: ['posts'], revalidate: 60 },
 );
 
 export const getAllPosts = unstable_cache(
@@ -126,7 +126,7 @@ export const getAllPosts = unstable_cache(
     return (data ?? []).map(rowToPost);
   },
   ['posts', 'all'],
-  { tags: ['posts'] },
+  { tags: ['posts'], revalidate: 60 },
 );
 
 export const getPost = unstable_cache(
@@ -142,7 +142,7 @@ export const getPost = unstable_cache(
     return data ? rowToPost(data) : null;
   },
   ['posts', 'post'],
-  { tags: ['posts'] },
+  { tags: ['posts'], revalidate: 60 },
 );
 
 export const getAllPostSlugs = unstable_cache(
@@ -156,7 +156,7 @@ export const getAllPostSlugs = unstable_cache(
     return (data ?? []).map((r) => r.slug as string);
   },
   ['posts', 'slugs'],
-  { tags: ['posts'] },
+  { tags: ['posts'], revalidate: 60 },
 );
 
 export const getAuthors = unstable_cache(
@@ -181,7 +181,7 @@ export const getAuthors = unstable_cache(
     return out;
   },
   ['authors'],
-  { tags: ['authors', 'posts'] },
+  { tags: ['authors', 'posts'], revalidate: 60 },
 );
 
 export async function getHomePages(): Promise<Card[][]> {
