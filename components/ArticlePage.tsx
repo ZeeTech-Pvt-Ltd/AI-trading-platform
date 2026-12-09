@@ -1,5 +1,6 @@
 import type { Post } from '@/lib/data';
 import { getRelatedCards, getReviewsForArticle, getCard, getTopRatedCards } from '@/lib/data';
+import { headers } from 'next/headers';
 import { brandName, ratingVerdict } from '@/lib/format';
 import { enrichJsonLd } from '@/lib/schema';
 import { site } from '@/lib/site';
@@ -7,7 +8,9 @@ import { buildToc } from '@/lib/toc';
 import Byline from './Byline';
 import Breadcrumbs from './Breadcrumbs';
 import JsonLd from './JsonLd';
+import LeadForm from './LeadForm';
 import PostCard from './PostCard';
+import leadFormSlugs from '../content/lead-form-slugs.json';
 import ReviewCtaBar from './ReviewCtaBar';
 import ReviewPopup from './ReviewPopup';
 import { quickFacts } from '@/lib/quickFacts';
@@ -69,6 +72,10 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
   const section = isTrading ? 'Reviews' : 'Articles';
   const sectionHref = isTrading ? '/reviews' : '/articles';
   const { items: tocItems, html } = buildToc(post.content);
+
+  // Visitor's country from the edge (Vercel sets x-vercel-ip-country), so the
+  // lead form can pre-select the matching calling code.
+  const ipCountry = (await headers()).get('x-vercel-ip-country') ?? undefined;
 
   const card = isTrading ? await getCard(post.type, post.slug) : undefined;
   const name = isTrading ? brandName(post.title) : '';
@@ -146,6 +153,10 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
         dangerouslySetInnerHTML={{ __html: html }}
       />
 
+      {isTrading && leadFormSlugs.includes(post.slug) ? (
+        <LeadForm postSlug={post.slug} defaultCountry={ipCountry} />
+      ) : null}
+
       {!isTrading ? (
         <section className="btt-article-crosslink" aria-label="AI trading platform reviews">
           <h2 className="btt-article-crosslink__title">Looking to trade instead?</h2>
@@ -186,7 +197,7 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
         <section className="btt-related" aria-label="More platform reviews">
           <div className="btt-related__inner">
             <h2 className="btt-related__title">More Platform Reviews</h2>
-            <div className="btt-stream__grid btt-stream__grid--2">
+            <div className="btt-stream__grid btt-stream__grid--3">
               {relatedCards.map((c) => (
                 <PostCard key={`${c.type}/${c.slug}`} card={c} />
               ))}

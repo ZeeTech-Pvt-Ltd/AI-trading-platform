@@ -1,5 +1,5 @@
-import { unstable_cache } from 'next/cache';
-import { db } from './supabase';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export type Card = {
   type: 'trading' | 'bitcoin';
@@ -51,155 +51,156 @@ export type Author = {
 
 export const POSTS_PER_PAGE = 9;
 
-const POST_SELECT =
-  'id, type, slug, title, seo_title, description, excerpt, content, date, date_modified, reading_time, categories, rating_value, verdict, cta_url, og_image, review_json_ld, json_ld, hide_toc, hide_quick_verdict, quick_fact_labels, plain_layout, noindex, authors(name, slug)';
+const CONTENT_DIR = path.join(process.cwd(), 'content');
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function rowToCard(row: any): Card {
+function readJson(rel: string): any {
+  return JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, rel), 'utf8'));
+}
+
+type ManifestCard = {
+  type: 'trading' | 'bitcoin';
+  slug: string;
+  title: string;
+  excerpt: string;
+  author: string;
+  authorSlug: string;
+  date: string;
+  dateModified?: string;
+  readingTime: string;
+  ratingValue?: string;
+  verdict?: string;
+};
+
+type ManifestAuthor = {
+  slug: string;
+  name: string;
+  avatar: string;
+  bio?: string;
+};
+
+type Manifest = {
+  homePages: ManifestCard[][];
+  authors: Record<string, ManifestAuthor>;
+};
+
+// The reviews currently shown on the site. Everything else returns 410 via
+// middleware (see content/removed-slugs.json) and is kept out of the sitemap.
+const LIVE_SLUGS: string[] = readJson('live-slugs.json');
+const liveSet = new Set<string>(LIVE_SLUGS);
+
+const manifest: Manifest = readJson('manifest.json');
+
+function toCard(c: ManifestCard): Card {
   return {
-    type: row.type,
-    slug: row.slug,
-    title: row.title,
-    excerpt: row.excerpt ?? '',
-    author: row.authors?.name ?? '',
-    authorSlug: row.authors?.slug ?? '',
-    date: row.date ?? '',
-    dateModified: row.date_modified ?? undefined,
-    readingTime: row.reading_time ?? '',
-    ratingValue: row.rating_value != null ? String(row.rating_value) : undefined,
-    verdict: row.verdict ?? undefined,
-    noindex: row.noindex ?? false,
+    type: c.type,
+    slug: c.slug,
+    title: c.title,
+    excerpt: c.excerpt ?? '',
+    author: c.author ?? '',
+    authorSlug: c.authorSlug ?? '',
+    date: c.date ?? '',
+    dateModified: c.dateModified,
+    readingTime: c.readingTime ?? '',
+    ratingValue: c.ratingValue,
+    verdict: c.verdict,
+    noindex: false,
   };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function rowToPost(row: any): Post {
+function toPost(j: any): Post {
   return {
-    type: row.type,
-    slug: row.slug,
-    title: row.title,
-    description: row.description ?? '',
-    author: row.authors?.name ?? '',
-    authorSlug: row.authors?.slug ?? '',
-    date: row.date ?? '',
-    dateModified: row.date_modified ?? undefined,
-    readingTime: row.reading_time ?? '',
-    categories: row.categories ?? [],
-    excerpt: row.excerpt ?? '',
-    content: row.content ?? '',
-    jsonLd: row.json_ld ?? '',
-    seoTitle: row.seo_title ?? undefined,
-    reviewJsonLd: row.review_json_ld ?? undefined,
-    ogImage: row.og_image ?? '',
-    ctaUrl: row.cta_url ?? undefined,
-    hideToc: row.hide_toc ?? undefined,
-    hideQuickVerdict: row.hide_quick_verdict ?? undefined,
-    quickFactLabels: row.quick_fact_labels ?? undefined,
-    plainLayout: row.plain_layout ?? undefined,
-    noindex: row.noindex ?? false,
+    type: j.type,
+    slug: j.slug,
+    title: j.title,
+    description: j.description ?? '',
+    author: j.author ?? '',
+    authorSlug: j.authorSlug ?? '',
+    date: j.date ?? '',
+    dateModified: j.dateModified,
+    readingTime: j.readingTime ?? '',
+    categories: j.categories ?? [],
+    excerpt: j.excerpt ?? '',
+    content: j.content ?? '',
+    jsonLd: j.jsonLd ?? '',
+    seoTitle: j.seoTitle,
+    reviewJsonLd: j.reviewJsonLd,
+    ogImage: j.ogImage ?? '',
+    ctaUrl: j.ctaUrl,
+    hideToc: j.hideToc,
+    hideQuickVerdict: j.hideQuickVerdict,
+    quickFactLabels: j.quickFactLabels,
+    plainLayout: j.plainLayout,
+    noindex: false,
   };
 }
 
-/** All published, non-deleted posts as cards. */
-export const getAllCards = unstable_cache(
-  async (): Promise<Card[]> => {
-    const { data } = await db
-      .from('posts')
-      .select(POST_SELECT)
-      .eq('status', 'published')
-      .is('deleted_at', null)
-      .order('date', { ascending: false });
-    return (data ?? []).map(rowToCard);
-  },
-  ['posts', 'cards'],
-  { tags: ['posts'], revalidate: 60 },
-);
+const liveCards: Card[] = manifest.homePages
+  .flat()
+  .filter((c) => liveSet.has(c.slug))
+  .map(toCard);
 
-export const getAllPosts = unstable_cache(
-  async (): Promise<Post[]> => {
-    const { data } = await db
-      .from('posts')
-      .select(POST_SELECT)
-      .eq('status', 'published')
-      .is('deleted_at', null)
-      .order('date', { ascending: false });
-    return (data ?? []).map(rowToPost);
-  },
-  ['posts', 'all'],
-  { tags: ['posts'], revalidate: 60 },
-);
+function readPost(type: string, slug: string): Post | null {
+  try {
+    return toPost(readJson(path.join('posts', type, `${slug}.json`)));
+  } catch {
+    return null;
+  }
+}
 
-export const getPost = unstable_cache(
-  async (type: string, slug: string): Promise<Post | null> => {
-    const { data } = await db
-      .from('posts')
-      .select(POST_SELECT)
-      .eq('type', type)
-      .eq('slug', slug)
-      .eq('status', 'published')
-      .is('deleted_at', null)
-      .single();
-    return data ? rowToPost(data) : null;
-  },
-  ['posts', 'post'],
-  { tags: ['posts'], revalidate: 60 },
-);
+/** All live posts as cards (homepage / archives). */
+export async function getAllCards(): Promise<Card[]> {
+  return liveCards;
+}
 
-export const getAllPostSlugs = unstable_cache(
-  async (type: string): Promise<string[]> => {
-    const { data } = await db
-      .from('posts')
-      .select('slug')
-      .eq('type', type)
-      .eq('status', 'published')
-      .is('deleted_at', null);
-    return (data ?? []).map((r) => r.slug as string);
-  },
-  ['posts', 'slugs'],
-  { tags: ['posts'], revalidate: 60 },
-);
+/** All live posts in full (used where the full content is needed). */
+export async function getAllPosts(): Promise<Post[]> {
+  return liveCards.map((c) => readPost(c.type, c.slug)).filter((p): p is Post => p !== null);
+}
 
-export const getAuthors = unstable_cache(
-  async (): Promise<Record<string, Author>> => {
-    const { data } = await db.from('authors').select('id, slug, name, avatar, bio').order('name');
-    const cards = await getAllCards();
-    const out: Record<string, Author> = {};
-    for (const a of data ?? []) {
-      const authorCards = cards.filter((c) => c.authorSlug === a.slug);
-      const pages: Card[][] = [];
-      for (let i = 0; i < authorCards.length; i += POSTS_PER_PAGE) {
-        pages.push(authorCards.slice(i, i + POSTS_PER_PAGE));
-      }
-      out[a.slug] = {
-        slug: a.slug,
-        name: a.name,
-        avatar: a.avatar ?? '',
-        bio: a.bio ?? undefined,
-        pages,
-      };
+export async function getPost(type: string, slug: string): Promise<Post | null> {
+  if (!liveSet.has(slug)) return null;
+  return readPost(type, slug);
+}
+
+export async function getAllPostSlugs(type: string): Promise<string[]> {
+  return liveCards.filter((c) => c.type === type).map((c) => c.slug);
+}
+
+export async function getAuthors(): Promise<Record<string, Author>> {
+  const out: Record<string, Author> = {};
+  for (const a of Object.values(manifest.authors)) {
+    const authorCards = liveCards.filter((c) => c.authorSlug === a.slug);
+    const pages: Card[][] = [];
+    for (let i = 0; i < authorCards.length; i += POSTS_PER_PAGE) {
+      pages.push(authorCards.slice(i, i + POSTS_PER_PAGE));
     }
-    return out;
-  },
-  ['authors'],
-  { tags: ['authors', 'posts'], revalidate: 60 },
-);
+    out[a.slug] = {
+      slug: a.slug,
+      name: a.name,
+      avatar: a.avatar ?? '',
+      bio: a.bio,
+      pages,
+    };
+  }
+  return out;
+}
 
 export async function getHomePages(): Promise<Card[][]> {
-  const all = await getAllCards();
   const pages: Card[][] = [];
-  for (let i = 0; i < all.length; i += POSTS_PER_PAGE) {
-    pages.push(all.slice(i, i + POSTS_PER_PAGE));
+  for (let i = 0; i < liveCards.length; i += POSTS_PER_PAGE) {
+    pages.push(liveCards.slice(i, i + POSTS_PER_PAGE));
   }
   return pages;
 }
 
 export async function getCard(type: string, slug: string): Promise<Card | undefined> {
-  const all = await getAllCards();
-  return all.find((c) => c.type === type && c.slug === slug);
+  return liveCards.find((c) => c.type === type && c.slug === slug);
 }
 
 export async function getTypePages(type: 'trading' | 'bitcoin'): Promise<Card[][]> {
-  const all = (await getAllCards()).filter((c) => c.type === type);
+  const all = liveCards.filter((c) => c.type === type);
   const pages: Card[][] = [];
   for (let i = 0; i < all.length; i += POSTS_PER_PAGE) {
     pages.push(all.slice(i, i + POSTS_PER_PAGE));
@@ -208,8 +209,7 @@ export async function getTypePages(type: 'trading' | 'bitcoin'): Promise<Card[][
 }
 
 export async function getTopRatedCards(count = 5): Promise<Card[]> {
-  const all = await getAllCards();
-  return all
+  return liveCards
     .filter((c) => c.type === 'trading' && c.ratingValue)
     .sort((a, b) => {
       const byRating = Number.parseFloat(b.ratingValue!) - Number.parseFloat(a.ratingValue!);
@@ -220,8 +220,7 @@ export async function getTopRatedCards(count = 5): Promise<Card[]> {
 }
 
 export async function getLastUpdatedDate(): Promise<string> {
-  const all = await getAllCards();
-  return all.reduce((latest, c) => (c.date > latest ? c.date : latest), '');
+  return liveCards.reduce((latest, c) => (c.date > latest ? c.date : latest), '');
 }
 
 export async function getAuthor(slug: string): Promise<Author | undefined> {
@@ -258,7 +257,7 @@ export async function getRelatedCards(
   slug: string,
   count = 6,
 ): Promise<Card[]> {
-  const all = (await getAllCards()).filter((c) => c.type === type);
+  const all = liveCards.filter((c) => c.type === type);
   if (all.length <= 1) return [];
   const idx = all.findIndex((c) => c.slug === slug);
   const start = idx === -1 ? 0 : idx;
@@ -289,6 +288,6 @@ export async function getRelatedCards(
 }
 
 export async function getReviewsForArticle(_articleSlug: string, count = 3): Promise<Card[]> {
-  const all = (await getAllCards()).filter((c) => c.type === 'trading');
+  const all = liveCards.filter((c) => c.type === 'trading');
   return all.slice(0, count);
 }

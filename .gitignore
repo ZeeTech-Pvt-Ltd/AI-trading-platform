@@ -25,3 +25,6 @@ next-env.d.ts
 # (leave unignored if you want the built content tracked)
 .vercel
 .env*
+
+# lead-form submissions (PII — never commit)
+/data/leads.json

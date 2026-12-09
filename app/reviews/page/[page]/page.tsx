@@ -43,6 +43,7 @@ export default async function ReviewsNumbered({
       current={n}
       total={pages.length}
       base="/reviews"
+      columns={3}
     />
   );
 }
