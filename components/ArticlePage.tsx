@@ -8,7 +8,8 @@ import { buildToc } from '@/lib/toc';
 import Byline from './Byline';
 import Breadcrumbs from './Breadcrumbs';
 import JsonLd from './JsonLd';
-import LeadForm from './LeadForm';
+import CtaScrollHandler from './CtaScrollHandler';
+import LeadFormLazy from './LeadFormLazy';
 import PostCard from './PostCard';
 import leadFormSlugs from '../content/lead-form-slugs.json';
 import ReviewCtaBar from './ReviewCtaBar';
@@ -154,7 +155,10 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
       />
 
       {isTrading && leadFormSlugs.includes(post.slug) ? (
-        <LeadForm postSlug={post.slug} defaultCountry={ipCountry} />
+        <>
+          <CtaScrollHandler />
+          <LeadFormLazy postSlug={post.slug} defaultCountry={ipCountry} />
+        </>
       ) : null}
 
       {!isTrading ? (

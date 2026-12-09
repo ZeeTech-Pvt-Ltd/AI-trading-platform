@@ -60,7 +60,7 @@ export default function HeroSearch() {
 
   return (
     <div className="btt-h-search-wrap" ref={containerRef}>
-      <form className="btt-h-search" action="/search" method="get" role="search">
+      <form className="btt-h-search" role="search" onSubmit={(e) => e.preventDefault()}>
         <span className="btt-h-search__glass" aria-hidden="true">
           🔍
         </span>

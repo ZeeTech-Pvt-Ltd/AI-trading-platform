@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { submitLead } from '@/lib/lead-actions';
@@ -35,22 +35,6 @@ export default function LeadForm({
     setForm((f) => ({ ...f, [field]: value }));
   }
 
-  // Every outbound CTA on the page (sidebar, quick verdict, banner/bar buttons)
-  // scrolls down to this form instead of navigating away.
-  useEffect(() => {
-    function onClick(e: MouseEvent) {
-      const target = e.target as Element | null;
-      const anchor = target?.closest?.('a[rel*="sponsored"]') as HTMLAnchorElement | null;
-      if (!anchor) return;
-      const form = document.getElementById('lead-form');
-      if (!form) return;
-      e.preventDefault();
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
-  }, []);
-
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (status === 'submitting') return;
@@ -74,7 +58,7 @@ export default function LeadForm({
 
   if (status === 'success') {
     return (
-      <div className="btt-leadform btt-leadform--success" id="lead-form" role="status">
+      <div className="btt-leadform btt-leadform--success" role="status">
         <p className="btt-leadform__thanks">Thank you — your details have been received.</p>
         <p className="btt-leadform__note">We&apos;ll be in touch about this check and related offers.</p>
       </div>
@@ -82,7 +66,7 @@ export default function LeadForm({
   }
 
   return (
-    <form className="btt-leadform" id="lead-form" onSubmit={onSubmit}>
+    <form className="btt-leadform" onSubmit={onSubmit}>
       <h2 className="btt-leadform__title">Get contacted about this platform</h2>
 
       <div className="btt-leadform__row">

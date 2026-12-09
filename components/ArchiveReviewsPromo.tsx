@@ -15,7 +15,7 @@ export default async function ArchiveReviewsPromo() {
       <div className="btt-archive-promo__widget">
         <TopRatedWidget cards={topRated} count={6} />
       </div>
-      <Link className="btt-archive-promo__more" href="/best-ai-trading-platforms">
+      <Link className="btt-archive-promo__more" href="/reviews">
         See the full ranked list →
       </Link>
     </section>

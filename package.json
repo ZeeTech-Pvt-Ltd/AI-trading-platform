@@ -6,16 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "extract": "node scripts/extract.mjs",
-    "postinstall": "rm -rf public/tinymce && cp -R node_modules/tinymce public/tinymce"
+    "extract": "node scripts/extract.mjs"
   },
   "dependencies": {
-    "@tinymce/tinymce-react": "^6.3.1",
     "next": "^15.5.25",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "react-phone-input-2": "^2.15.1",
-    "tinymce": "^7.9.3"
+    "react-phone-input-2": "^2.15.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
