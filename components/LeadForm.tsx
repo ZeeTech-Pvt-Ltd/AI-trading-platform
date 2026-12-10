@@ -217,7 +217,7 @@ export default function LeadForm({ postSlug, defaultCountry }: { postSlug?: stri
           <button className="msl-btn" type="submit" disabled={sending}>
             Request my free call
           </button>
-          <p className="msl-msg" role="status" aria-live="polite">
+          <p className={`msl-msg${kind ? ` ${kind}` : ''}`} role="status" aria-live="polite">
             {msg}
           </p>
           <p className="msl-trust">
