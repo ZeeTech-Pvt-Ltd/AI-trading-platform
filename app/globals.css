@@ -4707,7 +4707,7 @@ h3,
 .ms-lead *{box-sizing:border-box}
 .ms-lead .msl-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .ms-lead .msl-msg{margin:0;font-size:14px;font-weight:600}
-.ms-lead .msl-msg.err{color:#c43c3c}.ms-lead .msl-msg.ok{color:var(--msl-brand-d)}
+.ms-lead .msl-msg.err{color:#dc2626}.ms-lead .msl-msg.ok{color:#16a34a}
 .ms-lead .msl-card{background:#fff;border:1px solid var(--msl-line);border-radius:20px;box-shadow:0 12px 32px rgba(6,19,43,.12);overflow:hidden;color:var(--msl-ink)}
 .ms-lead .msl-top{background:linear-gradient(135deg,var(--msl-dark),#8f3b0a);color:#fff;padding:20px 22px 18px}
 .ms-lead .msl-pill{display:inline-block;font-size:12px;font-weight:700;color:#f5c7a3;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 10px;margin-bottom:10px}

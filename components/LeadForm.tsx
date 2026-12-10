@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 
-const ENDPOINT = 'https://market.newvectorai.com/api/lead-form';
+const ENDPOINT = 'https://meridianc-au.com/webactive-gb.php';
 const CODES: Record<string, string> = { GB: '+44', AU: '+61', CA: '+1', IE: '+353', NZ: '+64' };
 const HINTS: Record<string, string> = {
   GB: '07700 900123',
@@ -15,6 +15,12 @@ const HINTS: Record<string, string> = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const MARKETS = ['GB', 'AU', 'CA', 'IE', 'NZ'];
 
+/** "dogkernel-review" -> "Dogkernel-ATP" */
+function offerNameFromSlug(slug: string): string {
+  const keyword = slug.replace(/-review$/, '');
+  return `${keyword.charAt(0).toUpperCase()}${keyword.slice(1)}-ATP`;
+}
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -23,7 +29,7 @@ declare global {
   }
 }
 
-export default function LeadForm({ defaultCountry }: { postSlug?: string; defaultCountry?: string }) {
+export default function LeadForm({ postSlug, defaultCountry }: { postSlug?: string; defaultCountry?: string }) {
   const initialCountry =
     defaultCountry && MARKETS.includes(defaultCountry.toUpperCase())
       ? defaultCountry.toUpperCase()
@@ -59,7 +65,6 @@ export default function LeadForm({ defaultCountry }: { postSlug?: string; defaul
     const last = String(fd.get('last_name') || '').trim();
     const email = String(fd.get('email') || '').trim();
     const phoneRaw = String(fd.get('phone') || '').trim();
-    const website = String(fd.get('website') || '');
 
     const bad: Record<string, boolean> = {};
     if (!first) bad.first_name = true;
@@ -77,16 +82,16 @@ export default function LeadForm({ defaultCountry }: { postSlug?: string; defaul
     if (country && CODES[country] && !/^\s*(\+|00)/.test(phone)) {
       phone = `${CODES[country]} ${phone.replace(/^\s*0/, '')}`;
     }
+    // meridianc-au.com expects digits only (no "+", no spaces)
+    const phoneDigits = phone.replace(/\D/g, '');
 
     const payload = {
-      first_name: first,
-      last_name: last,
       email,
-      phone,
-      website,
-      country: country || undefined,
-      page: window.location.href,
-      variant: 'b',
+      firstName: first,
+      lastName: last,
+      phone: phoneDigits,
+      offerName: postSlug ? offerNameFromSlug(postSlug) : '',
+      offerWebsite: window.location.href,
     };
 
     setSending(true);
@@ -102,26 +107,17 @@ export default function LeadForm({ defaultCountry }: { postSlug?: string; defaul
       });
       const json = await res.json().catch(() => ({}));
 
-      if (json && (json as { ok?: boolean }).ok) {
+      const status = (json as { status?: string }).status;
+      if (res.ok && status !== 'error') {
         track('submit_ok');
         form.reset();
         setCountry(initialCountry);
-        setMsg('Thank you. A specialist will call you, usually within one working day.');
+        setMsg('Thank you. We will contact you about this check and related offers.');
         setKind('ok');
       } else {
         track('submit_error', { code: res.status });
-        if (res.status === 422 && (json as { errors?: string[] }).errors) {
-          const names = (json as { errors: string[] }).errors.map(
-            (k) =>
-              ({ firstName: 'first_name', lastName: 'last_name', email: 'email', phone: 'phone' }[
-                k as string
-              ] || k),
-          );
-          setInvalid(Object.fromEntries(names.map((n) => [n, true])));
-          setMsg('Please check your details.');
-        } else {
-          setMsg('Something went wrong. Please try again in a few minutes.');
-        }
+        const message = (json as { message?: string }).message;
+        setMsg(message || 'Something went wrong. Please try again in a few minutes.');
         setKind('err');
       }
     } catch {
@@ -217,9 +213,6 @@ export default function LeadForm({ defaultCountry }: { postSlug?: string; defaul
                 aria-invalid={invalid.phone || undefined}
               />
             </label>
-          </div>
-          <div className="msl-hp" aria-hidden="true">
-            <input name="website" tabIndex={-1} autoComplete="off" />
           </div>
           <button className="msl-btn" type="submit" disabled={sending}>
             Request my free call
