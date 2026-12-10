@@ -3,8 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
-// The form (and react-phone-input-2) is heavy — load it only when the reader
-// scrolls near it, so it never blocks the initial page load.
+// The lead form loads only when the reader scrolls near it, so it never
+// blocks the initial page load.
 const LeadForm = dynamic(() => import('./LeadForm'), { ssr: false });
 
 export default function LeadFormLazy({
