@@ -91,7 +91,9 @@ export default function LeadForm({ postSlug, defaultCountry }: { postSlug?: stri
       lastName: last,
       phone: phoneDigits,
       offerName: postSlug ? offerNameFromSlug(postSlug) : '',
-      offerWebsite: window.location.href,
+      custom1: window.location.hostname,
+      custom2: window.location.href,
+      custom3: 'b',
     };
 
     setSending(true);
