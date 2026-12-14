@@ -763,7 +763,8 @@ input[type="reset"],
 	color: var(--muted);
 }
 
-.btt-h-search button {
+.btt-h-search button,
+.btt-h-search__btn {
 	appearance: none;
 	border: none;
 	background: var(--brand);
@@ -775,9 +776,13 @@ input[type="reset"],
 	cursor: pointer;
 	white-space: nowrap;
 	transition: background 0.15s ease;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
 }
 
-.btt-h-search button:hover {
+.btt-h-search button:hover,
+.btt-h-search__btn:hover {
 	background: var(--brand-strong);
 }
 

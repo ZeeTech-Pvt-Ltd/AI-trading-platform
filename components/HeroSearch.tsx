@@ -74,7 +74,14 @@ export default function HeroSearch() {
           aria-label="Check if a trading platform has been reviewed"
           autoComplete="off"
         />
-        <button type="submit">Check now →</button>
+        <a
+          className="btt-h-search__btn"
+          href="https://vectorai360.com/"
+          rel="sponsored nofollow noopener noreferrer"
+          target="_blank"
+        >
+          Check now →
+        </a>
       </form>
 
       {showDropdown ? (

@@ -104,7 +104,7 @@ function toCard(c: ManifestCard): Card {
     readingTime: c.readingTime ?? '',
     ratingValue: c.ratingValue,
     verdict: c.verdict,
-    noindex: false,
+    noindex: c.type === 'bitcoin',
   };
 }
 
@@ -132,7 +132,7 @@ function toPost(j: any): Post {
     hideQuickVerdict: j.hideQuickVerdict,
     quickFactLabels: j.quickFactLabels,
     plainLayout: j.plainLayout,
-    noindex: false,
+    noindex: j.type === 'bitcoin',
   };
 }
 
