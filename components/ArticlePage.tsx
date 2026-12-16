@@ -18,6 +18,9 @@ import { quickFacts } from '@/lib/quickFacts';
 import TableOfContents from './TableOfContents';
 import TopRatedWidget from './TopRatedWidget';
 
+// Reviews whose CTA buttons open the offer directly instead of scrolling to the lead form.
+const DIRECT_CTA_SLUGS = new Set(['pro-trader-ai-review']);
+
 async function ReviewSidebar({ post }: { post: Post }) {
   const card = await getCard(post.type, post.slug);
   const name = brandName(post.title);
@@ -156,7 +159,7 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
 
       {isTrading && leadFormSlugs.includes(post.slug) ? (
         <>
-          <CtaScrollHandler />
+          {DIRECT_CTA_SLUGS.has(post.slug) ? null : <CtaScrollHandler />}
           <LeadFormLazy postSlug={post.slug} defaultCountry={ipCountry} />
         </>
       ) : null}
