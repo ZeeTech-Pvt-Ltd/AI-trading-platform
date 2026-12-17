@@ -87,6 +87,29 @@ gtag('js', new Date());
 gtag('config', 'G-3Z5WCJNG8C');`,
           }}
         />
+        {/* GA4: fire generate_lead on every form submit */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function () {
+  function fireLead(form) {
+    var label = (form && (form.id || form.name || form.className || "").trim()) || "form";
+    if (typeof gtag === "function") {
+      gtag("event", "generate_lead", {
+        event_category: "lead",
+        event_label: label,
+        value: 1
+      });
+      return;
+    }
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: "generate_lead" });
+  }
+  document.addEventListener("submit", function (e) {
+    if (e.target && e.target.tagName === "FORM") fireLead(e.target);
+  }, true);
+})();`,
+          }}
+        />
       </head>
       <body suppressHydrationWarning>
         <div id="page" className="lucky-site">
