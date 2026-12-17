@@ -14,8 +14,8 @@ function text(html: string): string {
 }
 
 /**
- * Three facts for the top of a review, read from the page's own content so they cannot drift:
- * minimum deposit and who it suits.
+ * Quick facts for the top of a review, read from the page's own content so
+ * they cannot drift: the minimum deposit.
  */
 export function quickFacts(content: string): QuickFact[] {
   const facts: QuickFact[] = [];
@@ -34,20 +34,6 @@ export function quickFacts(content: string): QuickFact[] {
     if (m) deposit = m[1].replace(/\s/g, '');
   }
   if (deposit) facts.push({ label: 'Minimum deposit', value: deposit });
-
-  const aud = content.match(/bd-section--audience">\s*<h2[^>]*>[\s\S]*?<\/h2>\s*<p class="bd-text">([\s\S]*?)<\/p>([\s\S]*?)<\/section>/);
-  if (aud) {
-    let t = text(aud[1]);
-    if (t.endsWith(':')) {
-      const li = aud[2].match(/<li>([\s\S]*?)<\/li>/);
-      const item = li ? text(li[1]) : '';
-      t = item && /if you/i.test(t) ? `If you ${item.charAt(0).toLowerCase()}${item.slice(1)}` : item;
-    }
-    const first = t.split(/(?<=[.!?])\s/)[0]?.replace(/[.:]+$/, '') ?? '';
-    if (first && first.length >= 12) {
-      facts.push({ label: 'Best for', value: first.length > 110 ? first.slice(0, 107).trimEnd() + '...' : first });
-    }
-  }
 
   return facts;
 }
