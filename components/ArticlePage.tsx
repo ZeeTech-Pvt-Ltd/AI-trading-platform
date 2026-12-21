@@ -20,12 +20,18 @@ import TopRatedWidget from './TopRatedWidget';
 // Reviews whose CTA buttons open the offer directly instead of scrolling to the lead form.
 const DIRECT_CTA_SLUGS = new Set(['pro-trader-ai-review']);
 
+// Reviews with no affiliate offer (unverified verdict): the sidebar CTA points
+// to the reviews index instead of an external sign-up.
+const NO_AFFILIATE_SLUGS = new Set(['aurora-finspire-review']);
+
 async function ReviewSidebar({ post }: { post: Post }) {
   const card = await getCard(post.type, post.slug);
   const name = brandName(post.title);
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
-  const affiliate =
-    post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`;
+  const noAffiliate = NO_AFFILIATE_SLUGS.has(post.slug);
+  const affiliate = noAffiliate
+    ? '/reviews'
+    : post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`;
 
   return (
     <aside className="btt-article__sidebar">
@@ -43,10 +49,10 @@ async function ReviewSidebar({ post }: { post: Post }) {
         <a
           className="btt-h-btn btt-h-btn--primary btt-side-card__cta"
           href={affiliate}
-          rel="sponsored nofollow noopener noreferrer"
-          target="_blank"
+          rel={noAffiliate ? undefined : 'sponsored nofollow noopener noreferrer'}
+          target={noAffiliate ? undefined : '_blank'}
         >
-          Learn More →
+          {noAffiliate ? 'Compare Platforms →' : 'Learn More →'}
         </a>
         <dl className="btt-side-card__facts">
           <div>
