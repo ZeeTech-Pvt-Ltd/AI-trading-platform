@@ -71,15 +71,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB" className={`${lora.variable} ${inter.variable}`}>
-      <head>
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-        <link rel="preconnect" href="https://www.clarity.ms" />
-        {/* Google Analytics 4 (gtag.js), placed in <head> as Google recommends. The inline part
-            defines gtag() immediately, so events such as CTA clicks are queued even before
-            gtag.js has finished loading. */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-3Z5WCJNG8C" />
-        <script
+      <body suppressHydrationWarning>
+        {/* Google Analytics 4 (gtag.js). beforeInteractive puts it in <head> as Google
+            recommends, and defines gtag() immediately so CTA/lead events are queued. */}
+        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-3Z5WCJNG8C" strategy="beforeInteractive" />
+        <Script
+          id="gtag-init"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -88,7 +86,9 @@ gtag('config', 'G-3Z5WCJNG8C');`,
           }}
         />
         {/* GA4: fire generate_lead on every form submit */}
-        <script
+        <Script
+          id="generate-lead"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function () {
   function fireLead(form) {
@@ -110,8 +110,6 @@ gtag('config', 'G-3Z5WCJNG8C');`,
 })();`,
           }}
         />
-      </head>
-      <body suppressHydrationWarning>
         <div id="page" className="lucky-site">
           <Header />
           <div id="content" className="lucky-site-content">

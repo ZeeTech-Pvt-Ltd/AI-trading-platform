@@ -15,34 +15,36 @@ const HOME_TITLE = 'Independent AI Trading Platform Reviews (2026)';
 // the latest reviews to fill any remaining slots.
 const PINNED_PICKS: string[] = ['polar-zinsmere-review', 'zephgain-review'];
 
-export const metadata: Metadata = {
-  title: HOME_TITLE,
-  description: site.description,
-  robots: { index: true, follow: true },
-  alternates: { canonical: site.url },
-  openGraph: {
-    type: 'website',
-    locale: site.locale,
-    url: site.url,
-    siteName: site.name,
+export function generateMetadata(): Metadata {
+  return {
     title: HOME_TITLE,
     description: site.description,
-    images: [
-      {
-        url: `${site.url}/images/2026/07/og-default.png`,
-        width: 1200,
-        height: 630,
-        alt: site.name,
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: HOME_TITLE,
-    description: site.description,
-    images: [`${site.url}/images/2026/07/og-default.png`],
-  },
-};
+    robots: { index: true, follow: true },
+    alternates: { canonical: site.url },
+    openGraph: {
+      type: 'website',
+      locale: site.locale,
+      url: site.url,
+      siteName: site.name,
+      title: HOME_TITLE,
+      description: site.description,
+      images: [
+        {
+          url: `${site.url}/images/2026/07/og-default.png`,
+          width: 1200,
+          height: 630,
+          alt: site.name,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: HOME_TITLE,
+      description: site.description,
+      images: [`${site.url}/images/2026/07/og-default.png`],
+    },
+  };
+}
 
 export const revalidate = 60;
 

@@ -1,6 +1,5 @@
 import type { Post } from '@/lib/data';
 import { getRelatedCards, getReviewsForArticle, getCard, getTopRatedCards } from '@/lib/data';
-import { headers } from 'next/headers';
 import { brandName, ratingVerdict } from '@/lib/format';
 import { enrichJsonLd } from '@/lib/schema';
 import { site } from '@/lib/site';
@@ -76,10 +75,6 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
   const sectionHref = isTrading ? '/reviews' : '/articles';
   const { items: tocItems, html } = buildToc(post.content);
 
-  // Visitor's country from the edge (Vercel sets x-vercel-ip-country), so the
-  // lead form can pre-select the matching calling code.
-  const ipCountry = (await headers()).get('x-vercel-ip-country') ?? undefined;
-
   const card = isTrading ? await getCard(post.type, post.slug) : undefined;
   const name = isTrading ? brandName(post.title) : '';
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
@@ -120,7 +115,7 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
       {isTrading && leadFormSlugs.includes(post.slug) ? (
         <>
           {DIRECT_CTA_SLUGS.has(post.slug) ? null : <CtaScrollHandler />}
-          <LeadFormLazy postSlug={post.slug} defaultCountry={ipCountry} />
+          <LeadFormLazy postSlug={post.slug} />
         </>
       ) : null}
 
