@@ -38,7 +38,7 @@ export function brandName(title: string): string {
 
 export function ratingVerdict(ratingValue?: string, label?: string): { label: string; tone: 'ok' | 'mid' | 'bad' } {
   // A label stored with the review wins, so the badge never contradicts the verdict card.
-  if (label) return { label, tone: label === 'Recommended' ? 'ok' : label === 'Caution' ? 'bad' : 'mid' };
+  if (label) return { label, tone: label === 'Recommended' ? 'ok' : (label === 'Caution' || label === 'Avoid') ? 'bad' : 'mid' };
   const n = ratingValue ? Number.parseFloat(ratingValue) : NaN;
   if (Number.isNaN(n)) return { label: 'Unrated', tone: 'mid' };
   if (n >= 4.5) return { label: 'Recommended', tone: 'ok' };

@@ -19,12 +19,18 @@ import TopRatedWidget from './TopRatedWidget';
 // Reviews whose CTA buttons open the offer directly instead of scrolling to the lead form.
 const DIRECT_CTA_SLUGS = new Set(['pro-trader-ai-review', 'talverio-zunpaxi-review']);
 
+// Reviews with a "scam/avoid" verdict have no affiliate offer: the sidebar CTA
+// points to the reviews index instead of an external sign-up.
+const NO_AFFILIATE_SLUGS = new Set(['quantum-ai-review']);
+
 async function ReviewSidebar({ post }: { post: Post }) {
   const card = await getCard(post.type, post.slug);
   const name = brandName(post.title);
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
-  const affiliate =
-    post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`;
+  const noAffiliate = NO_AFFILIATE_SLUGS.has(post.slug);
+  const affiliate = noAffiliate
+    ? '#lead-form'
+    : post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`;
 
   return (
     <aside className="btt-article__sidebar">
@@ -42,10 +48,10 @@ async function ReviewSidebar({ post }: { post: Post }) {
         <a
           className="btt-h-btn btt-h-btn--primary btt-side-card__cta"
           href={affiliate}
-          rel="sponsored nofollow noopener noreferrer"
-          target="_blank"
+          rel={noAffiliate ? undefined : 'sponsored nofollow noopener noreferrer'}
+          target={noAffiliate ? undefined : '_blank'}
         >
-          Learn More →
+          {noAffiliate ? 'Compare Platforms →' : 'Learn More →'}
         </a>
         <dl className="btt-side-card__facts">
           <div>
@@ -78,8 +84,11 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
   const card = isTrading ? await getCard(post.type, post.slug) : undefined;
   const name = isTrading ? brandName(post.title) : '';
   const verdict = ratingVerdict(card?.ratingValue, card?.verdict);
+  const noAffiliate = NO_AFFILIATE_SLUGS.has(post.slug);
   const affiliate = isTrading
-    ? post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`
+    ? noAffiliate
+      ? '#lead-form'
+      : post.ctaUrl || `https://vectorai360.com/?f=${post.slug.replace(/-review$/, '')}&subid=BIT&src=ATP`
     : '';
   const relatedCards = isTrading ? await getRelatedCards('trading', post.slug, 6) : [];
   const articleReviews = !isTrading ? await getReviewsForArticle(post.slug, 3) : [];
