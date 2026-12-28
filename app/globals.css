@@ -3654,6 +3654,11 @@ body:has(.btt-article__layout) {
 	color: #fff;
 }
 
+/* A note (light background) inside the dark verdict card must keep dark text. */
+.bd-verdict-card .bd-note {
+	color: var(--brand-ink);
+}
+
 .bd-verdict-card__icon {
 	display: none;
 }
