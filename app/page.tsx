@@ -83,8 +83,6 @@ export default async function HomePage() {
 
   const reviewPages = await getTypePages('trading');
   const latest = reviewPages[0] ?? [];
-  // The homepage reviews section shows the first 10 reviews (newest first).
-  const topTen = [...latest, ...(reviewPages[1] ?? [])].slice(0, 10);
 
   const pinnedCards = (
     await Promise.all(PINNED_PICKS.map((slug) => getCard('trading', slug)))
@@ -155,7 +153,7 @@ export default async function HomePage() {
       <section className="btt-h-latest">
         <div className="btt-h-latest__inner">
           <SortableGrid
-            cards={topTen}
+            cards={latest}
             heading={
               <div key="latest-heading">
                 <span className="btt-h-eyebrow">Latest reviews</span>
@@ -163,7 +161,7 @@ export default async function HomePage() {
               </div>
             }
           >
-            <PostStream cards={topTen} columns={3} />
+            <PostStream cards={latest} columns={3} />
           </SortableGrid>
 
           <Pagination current={1} total={reviewPages.length} base="/reviews" />
