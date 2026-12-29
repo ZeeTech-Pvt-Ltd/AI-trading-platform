@@ -4746,9 +4746,21 @@ h3,
 }
 .btt-review-banner__frame {
   position: relative;
-  display: inline-block;
-  max-width: 728px;
+  display: block;
   width: 100%;
+  max-width: 728px;
+}
+.btt-review-banner__frame--72890 {
+  max-width: 728px;
+}
+.btt-review-banner__frame--300250 {
+  max-width: 300px;
+}
+.btt-review-banner__frame--320100 {
+  max-width: 320px;
+}
+.btt-review-banner__frame img {
+  max-width: 100%;
 }
 .btt-review-banner__frame a {
   display: block;

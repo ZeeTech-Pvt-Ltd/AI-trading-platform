@@ -14,6 +14,20 @@ import leadFormSlugs from '../content/lead-form-slugs.json';
 import ReviewCtaBar from './ReviewCtaBar';
 import ReviewPopup from './ReviewPopup';
 import ReviewBanner from './ReviewBanner';
+
+// The 10 review pages selected for the banner size test.
+const BANNER_SLUGS = new Set([
+  'zephgain-review',
+  'vertex-quantitative-review',
+  'beyond-tomorrow-review',
+  'true-invest-review',
+  'aiexk-review',
+  'etoro-review',
+  'talverio-zunpaxi-review',
+  'pro-trader-ai-review',
+  'meer-dividbrook-review',
+  'carlos-capital-review',
+]);
 import TableOfContents from './TableOfContents';
 import TopRatedWidget from './TopRatedWidget';
 
@@ -122,7 +136,7 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
         dangerouslySetInnerHTML={{ __html: html }}
       />
 
-      {isTrading && post.slug === 'clavindish-group-review' ? (
+      {isTrading && BANNER_SLUGS.has(post.slug) ? (
         <ReviewBanner slug={post.slug} />
       ) : null}
 
