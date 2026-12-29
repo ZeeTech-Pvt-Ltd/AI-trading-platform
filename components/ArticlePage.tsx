@@ -13,6 +13,7 @@ import PostCard from './PostCard';
 import leadFormSlugs from '../content/lead-form-slugs.json';
 import ReviewCtaBar from './ReviewCtaBar';
 import ReviewPopup from './ReviewPopup';
+import ReviewBanner from './ReviewBanner';
 import TableOfContents from './TableOfContents';
 import TopRatedWidget from './TopRatedWidget';
 
@@ -120,6 +121,10 @@ export default async function ArticlePage({ post, locale = 'en' }: { post: Post;
         className={`btt-article__content lucky-entry-content${post.plainLayout ? ' bd-plain' : ''}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
+
+      {isTrading && post.slug === 'clavindish-group-review' ? (
+        <ReviewBanner slug={post.slug} />
+      ) : null}
 
       {isTrading && leadFormSlugs.includes(post.slug) ? (
         <>
