@@ -87,17 +87,42 @@ export default function ReviewBanner({ slug }: { slug: string }) {
     setState({ size, assignment });
   }, []);
 
+  // Isolated banner tracking: impression fires once when the banner
+  // renders, click fires on the CTA. Both go to the site's existing GA4
+  // (window.gtag is defined by the layout's beforeInteractive script).
+  useEffect(() => {
+    if (!state) return;
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('event', 'banner_impression', {
+        banner: state.assignment.banner,
+        size: state.size,
+        source_page: slug,
+      });
+    }
+  }, [state, slug]);
+
+  const handleClick = () => {
+    if (!state) return;
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('event', 'banner_click', {
+        banner: state.assignment.banner,
+        size: state.size,
+        source_page: slug,
+      });
+    }
+  };
+
   if (!state) return null;
   const { size, assignment } = state;
   const { banner, landing } = assignment;
 
-  const srcTag = `B${banner === 'a' ? 'A' : 'B'}${size.replace('x', '')}${landing === 'dark' ? 'D' : 'L'}`;
-  const keyword = slug.replace(/-review$/, '');
+  // No ?src= / ?f= here on purpose: the landing keeps its usual
+  // offerName untouched; banner attribution travels in the custom2 field
+  // via the banner/size/source_page parameters.
   const href =
     `https://vectorai360.com/?banner=${banner}&size=${size}` +
     `&source_page=${slug}&landing_version=${landing}` +
-    `&v=${landing === 'dark' ? 'a' : 'b'}` +
-    `&f=${keyword}&src=${srcTag}`;
+    `&v=${landing === 'dark' ? 'a' : 'b'}`;
 
   const imageKey = `${banner}-${landing}-${size}`;
   const hotspot = HOTSPOTS[imageKey];
@@ -119,6 +144,7 @@ export default function ReviewBanner({ slug }: { slug: string }) {
           rel="sponsored noopener noreferrer"
           target="_blank"
           aria-label="Get a free call"
+          onClick={handleClick}
           style={{
             position: 'absolute',
             left: `${hotspot.left}%`,
