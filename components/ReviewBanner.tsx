@@ -97,17 +97,28 @@ export default function ReviewBanner({ slug }: { slug: string }) {
         banner: state.assignment.banner,
         size: state.size,
         source_page: slug,
+        destination_url:
+          `https://vectorai360.com/?banner=${state.assignment.banner}` +
+          `&size=${state.size}&source_page=${slug}` +
+          `&landing_version=${state.assignment.landing}` +
+          `&v=${state.assignment.landing === 'dark' ? 'a' : 'b'}`,
       });
     }
   }, [state, slug]);
 
   const handleClick = () => {
     if (!state) return;
+    const destination =
+      `https://vectorai360.com/?banner=${state.assignment.banner}` +
+      `&size=${state.size}&source_page=${slug}` +
+      `&landing_version=${state.assignment.landing}` +
+      `&v=${state.assignment.landing === 'dark' ? 'a' : 'b'}`;
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('event', 'banner_click', {
         banner: state.assignment.banner,
         size: state.size,
         source_page: slug,
+        destination_url: destination,
       });
     }
   };
