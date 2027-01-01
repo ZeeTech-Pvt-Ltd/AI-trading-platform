@@ -9,6 +9,9 @@ export default function CtaScrollHandler() {
   useEffect(() => {
     function onClick(e: MouseEvent) {
       const target = e.target as Element | null;
+      // Banner CTAs navigate out to vectorai360.com; the scroll behaviour
+      // is only for the review's own CTA links.
+      if (target?.closest?.('.btt-review-banner')) return;
       const anchor = target?.closest?.('a[rel*="sponsored"]') as HTMLAnchorElement | null;
       if (!anchor) return;
       const form = document.getElementById('lead-form');
