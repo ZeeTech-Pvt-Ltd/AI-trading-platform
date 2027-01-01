@@ -72,17 +72,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className={`${lora.variable} ${inter.variable}`}>
       <body suppressHydrationWarning>
-        {/* Google Analytics 4 (gtag.js). beforeInteractive puts it in <head> as Google
-            recommends, and defines gtag() immediately so CTA/lead events are queued. */}
-        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-3Z5WCJNG8C" strategy="beforeInteractive" />
+        {/* Google Tag Manager (replaces the old direct GA4 snippet). */}
+        <Script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P2VJBV39" strategy="beforeInteractive" />
         <Script
-          id="gtag-init"
+          id="gtm-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-3Z5WCJNG8C');`,
+gtag('js', new Date());`,
           }}
         />
         {/* GA4: fire generate_lead on every form submit */}
